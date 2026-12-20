@@ -80,7 +80,42 @@
       const j = Math.floor(rnd() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    return pool.slice(0, ROUNDS);
+    const queue = pool.slice(0, ROUNDS);
+    // Cada país tiene varios sets de pistas; la semilla elige cuál, así el código da el mismo.
+    const sets = queue.map((id) => Math.floor(rnd() * CL[id].length));
+    return { queue, sets };
+  }
+
+  // ---------- Desafío del día ----------
+  // La fecha local (AAAA-MM-DD) elige la semilla: todos juegan los mismos países ese día.
+  function today() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function dateSeed(date) {
+    let h = 2166136261; // FNV-1a
+    for (const ch of "mundoclick-pistas-" + date) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return (h >>> 0) % 2 ** BITS;
+  }
+  const dailyKey = (date) => `mundoclick:pistas:diario:${date}`;
+  function dailySaved(date) {
+    try {
+      return JSON.parse(localStorage.getItem(dailyKey(date)));
+    } catch {
+      return null;
+    }
+  }
+  const prettyDate = (date) => date.split("-").reverse().slice(0, 2).join("/");
+
+  // Punto de enganche para los grupos (js/grupos.js): al terminar el diario se dispara
+  // document "mundoclick:diario" con { fecha, puntos, resultados, codigo }, donde resultados
+  // tiene 10 números: la pista con la que acertó (1..6) o 0 si no lo sacó.
+  // window.MundoClick.jugarDiario() arranca (o muestra, si ya se jugó) el desafío de hoy.
+  function reportDaily(r) {
+    document.dispatchEvent(
+      new CustomEvent("mundoclick:diario", { detail: { fecha: r.date, puntos: r.score, resultados: r.results, codigo: r.code } })
+    );
   }
 
   // ---------- Juego ----------
@@ -97,12 +132,13 @@
     map.setView(v);
   }
 
-  function start(ch) {
-    const seed = ch ? ch.seed : Math.floor(Math.random() * 2 ** BITS);
+  function start(ch, daily = null) {
+    const seed = daily ? dateSeed(daily) : ch ? ch.seed : Math.floor(Math.random() * 2 ** BITS);
     state = {
       seed,
+      daily,
       rival: ch ? ch.rival : null,
-      queue: pickCountries(seed),
+      ...pickCountries(seed),
       round: 0,
       score: 0,
       rivalScore: 0,
@@ -131,7 +167,7 @@
     const id = state.target;
     const li = document.createElement("li");
     if (state.clue < CLUES_PER_ROUND - 1) {
-      li.textContent = CL[id][state.clue];
+      li.textContent = CL[id][state.sets[state.round]][state.clue];
     } else {
       const img = document.createElement("img");
       img.src = flagUrl(id);
@@ -214,7 +250,21 @@
     const s = state;
     state = null;
     $("hud").classList.add("hidden");
+    const code = makeCode(s.seed, s.results);
+    if (s.daily) {
+      const result = { date: s.daily, score: s.score, results: s.results, code };
+      try {
+        localStorage.setItem(dailyKey(s.daily), JSON.stringify(result));
+      } catch {}
+      reportDaily(result);
+      updateDailyButton();
+    }
+    showEnd(s, code);
+  }
+
+  function showEnd(s, code) {
     const ok = s.results.filter(Boolean).length;
+    $("end").querySelector("h2").textContent = s.daily ? `Desafío del día ${prettyDate(s.daily)}` : "¡Terminaste!";
     $("final-score").textContent = s.score;
     let detail = `Adivinaste ${ok} de ${ROUNDS} países.`;
     if (s.rival) {
@@ -244,14 +294,13 @@
       })
     );
 
-    const code = makeCode(s.seed, s.results);
     const url = shareUrl(code);
     $("share-code").textContent = code;
     $("share-note").textContent = url
       ? "Tus amigos abren el link (o ponen el código en el menú) y juegan los mismos países."
       : "Tus amigos ponen este código en el menú del modo pistas y juegan los mismos países.";
     const text =
-      `🌍 Mundo Click · Modo pistas\n` +
+      (s.daily ? `🌍 Mundo Click · Desafío del día ${prettyDate(s.daily)}\n` : `🌍 Mundo Click · Modo pistas\n`) +
       `Hice ${s.score} puntos: ${s.results.map((r) => NUM[r]).join("")}\n` +
       `¿Me ganás? Código: ${code}` +
       (url ? `\n${url}` : "");
@@ -302,6 +351,27 @@
   $("zoom-in").addEventListener("click", () => map.zoomBy(1.6));
   $("zoom-out").addEventListener("click", () => map.zoomBy(1 / 1.6));
   $("zoom-reset").addEventListener("click", () => map.reset());
+  function updateDailyButton() {
+    const date = today();
+    const saved = dailySaved(date);
+    $("daily").textContent = saved ? `📅 Desafío del día: ${saved.score} puntos` : `📅 Desafío del día ${prettyDate(date)}`;
+    $("daily-note").textContent = saved
+      ? "Ya lo jugaste hoy. Tocá para ver tu resultado y compartirlo."
+      : "Los mismos 10 países para todos, una sola vez por día.";
+  }
+  function playDaily() {
+    const date = today();
+    const saved = dailySaved(date);
+    if (!saved) return start(null, date);
+    // Ya jugado: mostramos el resultado guardado sin dejar jugarlo de nuevo.
+    const { queue } = pickCountries(dateSeed(date));
+    $("menu").classList.add("hidden");
+    $("end").classList.add("hidden");
+    showEnd({ daily: date, score: saved.score, results: saved.results, queue, rival: null, rivalScore: 0 }, saved.code);
+  }
+  $("daily").addEventListener("click", playDaily);
+  window.MundoClick = Object.assign(window.MundoClick || {}, { jugarDiario: playDaily });
+  updateDailyButton();
   $("start").addEventListener("click", () => start(challenge));
   $("again").addEventListener("click", () => {
     showChallenge(null);

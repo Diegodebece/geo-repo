@@ -35,3 +35,6 @@
   #clue-list { max-height: 30vh; }
   #clue-list li:last-child { font-size: 15px; }
 }
+
+.primary.daily { margin-bottom: 4px; }
+.daily-note { margin: 4px 0 6px; }
