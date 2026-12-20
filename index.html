@@ -51,16 +51,18 @@
           <div class="mode-title">Modo sencillo</div>
           <div class="mode-desc">10 países · 3 intentos por país · más rápido, más puntos</div>
         </div>
-        <a class="mode mode-link" href="pistas.html">
-          <div class="mode-title">Modo pistas 🔎</div>
-          <div class="mode-desc">Adiviná el país con pistas cada vez más fáciles · desafiá a tus amigos</div>
-        </a>
+        <div class="label">Región</div>
+        <div class="regions" id="regions" role="group" aria-label="Región"></div>
         <div class="label">Vista</div>
         <div class="seg big" role="group" aria-label="Vista inicial">
           <button data-view="flat" class="active">🗺️ Planisferio</button>
           <button data-view="globe">🌍 Globo</button>
         </div>
         <button id="start" class="primary">Jugar</button>
+        <a class="mode mode-link after" href="pistas.html">
+          <div class="mode-title">Modo pistas 🔎</div>
+          <div class="mode-desc">Adiviná el país con pistas cada vez más fáciles · desafiá a tus amigos</div>
+        </a>
         <p class="hint">Rueda o pellizco para hacer zoom · arrastrá para moverte</p>
       </div>
     </div>
@@ -81,6 +83,7 @@
   <script src="vendor/topojson-client.min.js"></script>
   <script src="data/world.js"></script>
   <script src="data/world-lite.js"></script>
+  <script src="data/world-detail.js"></script>
   <script src="data/countries.js"></script>
   <script src="js/map.js"></script>
   <script src="js/game.js"></script>

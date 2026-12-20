@@ -9,9 +9,12 @@ const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const iso = require("i18n-iso-countries");
 const simplify = require("topojson-simplify");
-const { quantize } = require("topojson-client");
+const { quantize, feature } = require("topojson-client");
+const { topology } = require("topojson-server");
+const { geoArea } = require("d3-geo");
 iso.registerLocale(require("i18n-iso-countries/langs/es.json"));
 const world = require("world-atlas/countries-50m.json");
+const { countries: countryInfo } = require("countries-list");
 const flagDir = join(dirname(require.resolve("flag-icons/package.json")), "flags", "4x3");
 
 // Geometrías sin código ISO en Natural Earth.
@@ -37,8 +40,11 @@ const NAMES = {
 
 // Territorios y zonas que se dibujan pero no salen como pregunta.
 const NOT_IN_POOL = new Set(
-  "mp vi gu as pr gs io sh pn ai fk ky bm vg tc ms je gg im eh nu ck aw cw pm wf mf bl pf nc tf ax gl fo mo hk hm nf aq sx".split(" ")
+  "mp vi gu as pr gs io sh pn ai fk ky bm vg tc ms je gg im eh nu ck aw cw pm wf mf bl pf nc tf ax gl fo mo hk hm nf aq sx gi um".split(" ")
 );
+
+// Países transcontinentales que también aparecen en otra región.
+const EXTRA_REGIONS = { ru: ["EU"], tr: ["EU"] };
 
 const geoms = [];
 for (const g of world.objects.countries.geometries) {
@@ -56,15 +62,32 @@ lite.arcs = lite.arcs.map((arc) => arc.map((pt) => pt.slice(0, 2)));
 const liteQ = quantize(lite, 1e5);
 writeFileSync(join(root, "data", "world-lite.js"), "window.WORLD_LITE=" + JSON.stringify(liteQ) + ";\n");
 
+// Países chicos (islas, microestados) en alta resolución, para que se vean bien con zoom.
+// También suma los que no están en la versión 50m (Tuvalu, Gibraltar).
+const DETAIL_AREA = 1e-3; // estereorradianes (~40.000 km²)
+const world10 = require("world-atlas/countries-10m.json");
+const ids50 = new Set(geoms.map((g) => g.id));
+const detail = [];
+for (const f of feature(world10, world10.objects.countries).features) {
+  if (!f.id) continue;
+  const id = iso.numericToAlpha2(f.id)?.toLowerCase();
+  if (!id) continue;
+  if (geoArea(f) < DETAIL_AREA || !ids50.has(id)) detail.push({ ...f, id, properties: {} });
+}
+const detailTopo = topology({ countries: { type: "FeatureCollection", features: detail } }, 1e6);
+writeFileSync(join(root, "data", "world-detail.js"), "window.WORLD_DETAIL=" + JSON.stringify(detailTopo) + ";\n");
+
 const countries = {};
 mkdirSync(join(root, "flags"), { recursive: true });
-for (const id of new Set(geoms.map((g) => g.id))) {
+for (const id of new Set([...geoms.map((g) => g.id), ...detail.map((f) => f.id)])) {
   if (id === "zz") continue;
   const name = NAMES[id] ?? iso.getName(id.toUpperCase(), "es");
   const flagSrc = join(flagDir, id + ".svg");
   const hasFlag = existsSync(flagSrc);
   if (hasFlag) copyFileSync(flagSrc, join(root, "flags", id + ".svg"));
-  countries[id] = { name, pool: hasFlag && !NOT_IN_POOL.has(id) };
+  const info = countryInfo[id.toUpperCase()];
+  const continents = info ? [info.continent, ...(EXTRA_REGIONS[id] ?? [])] : [];
+  countries[id] = { name, pool: hasFlag && !NOT_IN_POOL.has(id), regions: continents };
 }
 writeFileSync(join(root, "data", "countries.js"), "window.COUNTRIES=" + JSON.stringify(countries, null, 0) + ";\n");
 console.log(Object.keys(countries).length, "países;", Object.values(countries).filter((c) => c.pool).length, "en juego");
