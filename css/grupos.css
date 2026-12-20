@@ -1,0 +1,43 @@
+/* Grupos (se suma a style.css y pistas.css). */
+#grupos { z-index: 20; }
+.grupos-panel { background: #fff; width: min(520px, 94vw); max-height: 94vh; overflow-y: auto; text-align: left; padding: 22px 24px; }
+.grupos-btn { margin-top: 14px; }
+.g-head { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 8px; margin-bottom: 4px; }
+.g-head h2 { margin: 0; font-size: 24px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-icon { width: 36px; height: 36px; border: 0; border-radius: 10px; background: #e5e7eb; font-size: 18px; font-weight: 800; color: var(--ink); }
+.g-icon:disabled { opacity: 0.35; cursor: default; }
+.g-quien { text-align: center; margin: 4px 0 14px; font-size: 14px; }
+.g-quien a { color: #6b7280; }
+.g-name { text-transform: none !important; letter-spacing: 0 !important; }
+.g-lista { display: grid; gap: 8px; margin-bottom: 6px; }
+.g-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left;
+  border: 2px solid #e5e7eb; background: white; border-radius: 14px; padding: 12px 14px; color: var(--ink);
+}
+.g-item:hover { border-color: var(--accent); }
+.g-meta { font-size: 13px; color: #6b7280; white-space: nowrap; }
+.g-vacio { color: #6b7280; font-size: 14px; text-align: center; margin: 10px 0; }
+.g-share { display: flex; align-items: center; gap: 10px; background: #f3f4f6; border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+.g-code { flex: 1; font: 900 22px ui-monospace, Consolas, monospace; letter-spacing: 0.12em; }
+.g-tip { background: #ecfdf5; border-radius: 12px; padding: 8px 12px; font-size: 14px; margin: 0 0 10px; }
+.g-jugar { margin: 6px 0 16px; font-size: 16px; padding: 12px; }
+.g-tabs { display: flex; margin: 4px 0 10px; }
+.g-tabs button { flex: 1; }
+.g-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.g-tabla { min-height: 80px; }
+.g-row { display: grid; grid-template-columns: 32px 1fr auto 48px; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 10px; font-size: 15px; }
+.g-row.yo { background: #fff1e6; }
+.g-th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; font-weight: 600; }
+.g-pos { text-align: center; }
+.g-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.g-detalle { font-size: 12px; color: #6b7280; white-space: nowrap; }
+.g-pts { text-align: right; }
+.g-faltan { font-size: 13px; color: #9ca3af; margin: 8px 8px 0; }
+.g-salir { display: block; margin: 16px auto 0; border: 0; background: none; color: #9ca3af; font-size: 13px; text-decoration: underline; }
+.g-end { margin-top: 10px; }
+button.busy { opacity: 0.6; cursor: progress; }
+
+@media (max-width: 520px) {
+  .g-detalle { font-size: 10px; }
+  .g-row { grid-template-columns: 26px 1fr auto 40px; font-size: 14px; }
+}
