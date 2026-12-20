@@ -9,12 +9,15 @@ Te mostramos la bandera y el nombre de un país; lo tenés que clickear en el ma
 - 10 países por partida, 3 intentos por país.
 - Puntos: 100 al primer intento (+ hasta 50 extra si acertás en menos de 10 s), 50 al segundo, 25 al tercero.
 - Si errás los 3, el mapa te muestra dónde estaba.
-- Los países muy chicos (islas, microestados) tienen además un puntito para que se puedan clickear.
+- Elegís la región: todo el mundo, América del Sur, América del Norte y Central, Europa, África, Asia u Oceanía. El mapa arranca encuadrado ahí y atenúa el resto.
+- Los países muy chicos (islas, microestados) tienen un puntito, y un click en el agua cerca de una isla o archipiélago cuenta como ese país.
+- Al pasar el mouse se resalta el territorio entero con borde blanco; si es chico, además se marca con un anillo.
+- Islas y microestados usan el mapa de alta resolución (Natural Earth 10m), así se ven bien con zoom.
 
 ## Mapa
 
 - **Planisferio** (proyección Natural Earth) o **Globo** (ortográfica, se gira arrastrando).
-- Zoom con rueda, pellizco o los botones `+` / `−`; `⤢` vuelve a la vista completa.
+- Zoom con rueda, pellizco o los botones `+` / `−` (hacia donde está el puntero); `⤢` vuelve a la vista de la región.
 
 ## Jugar en local
 
@@ -31,5 +34,6 @@ Los archivos de `data/` y `flags/` se generan con `npm install && npm run build:
 
 - [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth, dominio público)
 - [flag-icons](https://github.com/lipis/flag-icons) (MIT)
+- [countries-list](https://github.com/annexare/Countries) para los continentes
 - [i18n-iso-countries](https://github.com/michaelwittig/node-i18n-iso-countries) para los nombres en español
 - [d3](https://d3js.org) y [topojson-client](https://github.com/topojson/topojson-client) en `vendor/` (ISC)
