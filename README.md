@@ -19,6 +19,18 @@ Te mostramos la bandera y el nombre de un país; lo tenés que clickear en el ma
 - **Planisferio** (proyección Natural Earth) o **Globo** (ortográfica, se gira arrastrando).
 - Zoom con rueda, pellizco o los botones `+` / `−` (hacia donde está el puntero); `⤢` vuelve a la vista de la región.
 
+## Idiomas
+
+Español e inglés, con el selector ES/EN del menú. Arranca en el idioma del navegador y recuerda la elección.
+
+Para módulos nuevos (`js/i18n.js`):
+
+- El idioma está en `document.documentElement.lang` y en `localStorage["mundoclick:idioma"]`.
+- Al cambiarlo se dispara `document` → evento `mundoclick:idioma` con `detail: { idioma }`.
+- `MundoClick.t(clave, vars)`, `MundoClick.idioma()`, `MundoClick.setIdioma("en")`, `MundoClick.nombrePais(id)`.
+- `MundoClick.registrarTextos({ es: {...}, en: {...} })` suma textos; en el HTML, `data-i18n`, `data-i18n-title` y `data-i18n-aria`.
+- En `data/countries.js`, `name` es `{ es, en }`.
+
 ## Jugar en local
 
 Abrí `index.html` en el navegador. No hace falta instalar nada.

@@ -8,22 +8,22 @@
 </head>
 <body>
   <div id="app">
-    <svg id="map" aria-label="Mapa del mundo"></svg>
+    <svg id="map" data-i18n-aria="map.aria"></svg>
 
     <!-- Tarjeta de la pregunta -->
     <div id="hud" class="hidden">
       <div class="card target">
         <img id="target-flag" alt="">
         <div>
-          <div class="label">Encontrá</div>
+          <div class="label" data-i18n="hud.find">Encontrá</div>
           <div id="target-name"></div>
           <div id="tries"></div>
         </div>
       </div>
       <div class="card stats">
-        <div><span class="label">Puntos</span><strong id="score">0</strong></div>
-        <div><span class="label">Ronda</span><strong id="round">1/10</strong></div>
-        <div><span class="label">Racha</span><strong id="streak">0</strong></div>
+        <div><span class="label" data-i18n="hud.score">Puntos</span><strong id="score">0</strong></div>
+        <div><span class="label" data-i18n="hud.round">Ronda</span><strong id="round">1/10</strong></div>
+        <div><span class="label" data-i18n="hud.streak">Racha</span><strong id="streak">0</strong></div>
       </div>
     </div>
 
@@ -31,46 +31,50 @@
 
     <!-- Controles del mapa -->
     <div id="controls" class="card">
-      <div class="seg" role="group" aria-label="Vista">
-        <button data-view="flat" class="active" title="Planisferio">Planisferio</button>
-        <button data-view="globe" title="Globo">Globo</button>
+      <div class="seg" role="group" data-i18n-aria="menu.view">
+        <button data-view="flat" class="active" data-i18n="view.flat">Planisferio</button>
+        <button data-view="globe" data-i18n="view.globe">Globo</button>
       </div>
       <div class="zoom">
-        <button id="zoom-in" title="Acercar">+</button>
-        <button id="zoom-out" title="Alejar">−</button>
-        <button id="zoom-reset" title="Ver todo">⤢</button>
+        <button id="zoom-in" data-i18n-title="zoom.in">+</button>
+        <button id="zoom-out" data-i18n-title="zoom.out">−</button>
+        <button id="zoom-reset" data-i18n-title="zoom.reset">⤢</button>
       </div>
     </div>
 
     <!-- Menú inicial -->
     <div id="menu" class="overlay">
       <div class="panel">
+        <div class="lang seg" id="lang" role="group" data-i18n-aria="menu.language">
+          <button data-lang="es">ES</button>
+          <button data-lang="en">EN</button>
+        </div>
         <h1>Mundo<span>Click</span></h1>
-        <p class="sub">Te mostramos una bandera y un país. Encontralo en el mapa.</p>
+        <p class="sub" data-i18n="menu.sub">Te mostramos una bandera y un país. Encontralo en el mapa.</p>
         <div class="mode">
-          <div class="mode-title">Modo sencillo</div>
-          <div class="mode-desc">10 países · 3 intentos por país · más rápido, más puntos</div>
+          <div class="mode-title" data-i18n="mode.simple">Modo sencillo</div>
+          <div class="mode-desc" data-i18n="mode.simple.desc">10 países · 3 intentos por país · más rápido, más puntos</div>
         </div>
-        <div class="label">Región</div>
-        <div class="regions" id="regions" role="group" aria-label="Región"></div>
-        <div class="label">Vista</div>
-        <div class="seg big" role="group" aria-label="Vista inicial">
-          <button data-view="flat" class="active">🗺️ Planisferio</button>
-          <button data-view="globe">🌍 Globo</button>
+        <div class="label" data-i18n="menu.region">Región</div>
+        <div class="regions" id="regions" role="group" data-i18n-aria="menu.region"></div>
+        <div class="label" data-i18n="menu.view">Vista</div>
+        <div class="seg big" role="group" data-i18n-aria="menu.view">
+          <button data-view="flat" class="active">🗺️ <span data-i18n="view.flat">Planisferio</span></button>
+          <button data-view="globe">🌍 <span data-i18n="view.globe">Globo</span></button>
         </div>
-        <button id="start" class="primary">Jugar</button>
-        <p class="hint">Rueda o pellizco para hacer zoom · arrastrá para moverte</p>
+        <button id="start" class="primary" data-i18n="menu.play">Jugar</button>
+        <p class="hint" data-i18n="menu.hint">Rueda o pellizco para hacer zoom · arrastrá para moverte</p>
       </div>
     </div>
 
     <!-- Fin de partida -->
     <div id="end" class="overlay hidden">
       <div class="panel">
-        <h2>¡Terminaste!</h2>
-        <div class="big-score"><span id="final-score">0</span> puntos</div>
+        <h2 data-i18n="end.title">¡Terminaste!</h2>
+        <div class="big-score"><span id="final-score">0</span> <span data-i18n="end.points">puntos</span></div>
         <p id="final-detail" class="sub"></p>
         <div id="final-list"></div>
-        <button id="again" class="primary">Jugar otra vez</button>
+        <button id="again" class="primary" data-i18n="end.again">Jugar otra vez</button>
       </div>
     </div>
   </div>
@@ -81,6 +85,7 @@
   <script src="data/world-lite.js"></script>
   <script src="data/world-detail.js"></script>
   <script src="data/countries.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/map.js"></script>
   <script src="js/game.js"></script>
 </body>
