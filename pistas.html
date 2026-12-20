@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Mundo Click · Modo pistas</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pistas.css">
+</head>
+<body>
+  <div id="app">
+    <svg id="map" aria-label="Mapa del mundo"></svg>
+
+    <div id="hud" class="hidden">
+      <div class="card clues">
+        <div class="clues-head">
+          <span class="label" id="clue-count">Pista 1 de 6</span>
+          <span class="worth" id="worth">vale 100</span>
+        </div>
+        <ol id="clue-list"></ol>
+        <div class="label clue-foot">Un click por pista · ¿qué país es?</div>
+      </div>
+      <div class="card stats">
+        <div><span class="label">Puntos</span><strong id="score">0</strong></div>
+        <div><span class="label">Ronda</span><strong id="round">1/10</strong></div>
+        <div id="rival-box" class="hidden"><span class="label">Rival</span><strong id="rival">0</strong></div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <div id="controls" class="card">
+      <div class="seg" role="group" aria-label="Vista">
+        <button data-view="flat" class="active" title="Planisferio">Planisferio</button>
+        <button data-view="globe" title="Globo">Globo</button>
+      </div>
+      <div class="zoom">
+        <button id="zoom-in" title="Acercar">+</button>
+        <button id="zoom-out" title="Alejar">−</button>
+        <button id="zoom-reset" title="Ver todo">⤢</button>
+      </div>
+    </div>
+
+    <!-- Menú -->
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>Mundo<span>Click</span></h1>
+        <div class="mode">
+          <div class="mode-title">Modo pistas</div>
+          <div class="mode-desc">10 países · hasta 6 pistas cada uno, de la más difícil a la más fácil · un click por pista</div>
+        </div>
+        <div id="challenge-info" class="challenge hidden"></div>
+        <div class="label">Vista</div>
+        <div class="seg big" role="group" aria-label="Vista inicial">
+          <button data-view="flat" class="active">🗺️ Planisferio</button>
+          <button data-view="globe">🌍 Globo</button>
+        </div>
+        <button id="start" class="primary">Partida nueva</button>
+        <div class="code-row">
+          <input id="code-input" placeholder="Código de un amigo" maxlength="13" autocomplete="off" spellcheck="false">
+          <button id="code-go" class="secondary">Jugar</button>
+        </div>
+        <p id="code-error" class="error hidden">Ese código no es válido.</p>
+        <p class="hint"><a href="index.html">← Volver al modo sencillo</a></p>
+      </div>
+    </div>
+
+    <!-- Fin -->
+    <div id="end" class="overlay hidden">
+      <div class="panel">
+        <h2>¡Terminaste!</h2>
+        <div class="big-score"><span id="final-score">0</span> puntos</div>
+        <p id="final-detail" class="sub"></p>
+        <div id="final-list"></div>
+        <div class="share-box">
+          <div class="label">Desafiá a tus amigos con los mismos 10 países</div>
+          <div class="code" id="share-code"></div>
+          <button id="share" class="primary">Compartir desafío</button>
+          <p id="share-note" class="hint"></p>
+        </div>
+        <button id="again" class="secondary wide">Partida nueva</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="data/world.js"></script>
+  <script src="data/world-lite.js"></script>
+  <script src="data/countries.js"></script>
+  <script src="data/clues.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/pistas.js"></script>
+</body>
+</html>

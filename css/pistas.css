@@ -1,0 +1,37 @@
+/* Modo pistas (se suma a style.css). */
+.clues { padding: 12px 16px; width: min(440px, 60vw); pointer-events: auto; }
+.clues-head { display: flex; justify-content: space-between; align-items: baseline; }
+.worth { font-weight: 800; color: var(--accent); font-size: 15px; }
+#clue-list { margin: 8px 0 6px; padding-left: 22px; max-height: 46vh; overflow-y: auto; }
+#clue-list li { margin: 4px 0; font-size: 14px; line-height: 1.35; color: #6b7280; }
+#clue-list li:last-child { font-size: 17px; font-weight: 700; color: var(--ink); animation: clue-in 0.35s ease-out; }
+#clue-list img { width: 84px; height: 63px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); vertical-align: middle; }
+.clue-foot { margin-top: 4px; }
+@keyframes clue-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.challenge { background: #eef6ff; border: 2px solid #5b9bd5; border-radius: 14px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; }
+.code-row { display: flex; gap: 8px; margin-top: 14px; }
+.code-row input {
+  flex: 1; min-width: 0; border: 2px solid #e5e7eb; border-radius: 12px; padding: 10px 12px;
+  font: inherit; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.code-row input:focus { outline: none; border-color: var(--accent); }
+.secondary { border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 800; background: #e5e7eb; color: var(--ink); }
+.secondary:hover { filter: brightness(0.95); }
+.secondary.wide { width: 100%; margin-top: 10px; }
+.error { color: var(--bad); font-size: 13px; margin: 6px 0 0; }
+.hint a { color: #6b7280; }
+
+#end .panel { width: min(520px, 94vw); max-height: 94vh; overflow-y: auto; }
+#final-list { grid-template-columns: 1fr; gap: 4px; }
+#final-list .row { display: grid; grid-template-columns: 24px 1fr auto auto; gap: 8px; align-items: center; }
+#final-list .pts { font-weight: 700; text-align: right; min-width: 42px; }
+#final-list .vs { font-size: 12px; color: #6b7280; min-width: 64px; text-align: right; }
+.share-box { border-top: 1px solid #e5e7eb; padding-top: 14px; }
+.code { font-size: 26px; font-weight: 900; letter-spacing: 0.12em; margin: 6px 0 12px; font-family: ui-monospace, Consolas, monospace; }
+
+@media (max-width: 640px) {
+  .clues { width: 100%; }
+  #clue-list { max-height: 30vh; }
+  #clue-list li:last-child { font-size: 15px; }
+}
