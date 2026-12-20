@@ -1,0 +1,145 @@
+/* Modo sencillo: te damos bandera + nombre, lo encontrás en el mapa. */
+(function () {
+  const ROUNDS = 10;
+  const MAX_TRIES = 3;
+  const POINTS = [100, 50, 25]; // por acierto en el 1.º, 2.º o 3.er intento
+  const SPEED_BONUS = 50; // extra si acertás al primer intento rápido
+  const BONUS_SECONDS = 10;
+
+  const C = window.COUNTRIES;
+  const $ = (id) => document.getElementById(id);
+  const flagUrl = (id) => `flags/${id}.svg`;
+
+  let state = null;
+  let view = "flat";
+
+  const map = new WorldMap($("map"), {
+    isClickable: (id) => id in C,
+    onClick: (id) => guess(id),
+  });
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function setView(v) {
+    view = v;
+    document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+    map.setView(v);
+  }
+
+  function start() {
+    const pool = Object.keys(C).filter((id) => C[id].pool && map.byId.has(id));
+    state = { queue: shuffle(pool).slice(0, ROUNDS), round: 0, score: 0, streak: 0, results: [] };
+    $("menu").classList.add("hidden");
+    $("end").classList.add("hidden");
+    $("hud").classList.remove("hidden");
+    next();
+  }
+
+  function next() {
+    map.clearMarks();
+    if (state.round >= state.queue.length) return finish();
+    const id = state.queue[state.round];
+    state.target = id;
+    state.tries = 0;
+    state.locked = false;
+    state.startedAt = performance.now();
+    $("target-flag").src = flagUrl(id);
+    $("target-name").textContent = C[id].name;
+    updateHud();
+    map.reset();
+  }
+
+  function updateHud() {
+    $("score").textContent = state.score;
+    $("round").textContent = `${Math.min(state.round + 1, ROUNDS)}/${ROUNDS}`;
+    $("streak").textContent = state.streak ? `🔥 ${state.streak}` : "0";
+    $("tries").textContent = "●".repeat(MAX_TRIES - state.tries) + "○".repeat(state.tries);
+  }
+
+  function toast(text, kind, ms = 1600) {
+    const t = $("toast");
+    t.textContent = text;
+    t.className = `show ${kind}`;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => (t.className = kind), ms);
+  }
+
+  function guess(id) {
+    if (!state || state.locked) return;
+    const target = state.target;
+    if (id === target) {
+      const secs = (performance.now() - state.startedAt) / 1000;
+      let pts = POINTS[state.tries];
+      if (state.tries === 0 && secs < BONUS_SECONDS) pts += Math.round(SPEED_BONUS * (1 - secs / BONUS_SECONDS));
+      state.streak++;
+      state.score += pts;
+      state.results.push({ id, ok: true, pts });
+      map.mark(id, "ok");
+      toast(`¡Bien! +${pts}`, "ok");
+      endRound(900);
+      return;
+    }
+    state.tries++;
+    map.mark(id, "bad");
+    setTimeout(() => map.unmark(id, "bad"), 700);
+    if (state.tries >= MAX_TRIES) {
+      state.streak = 0;
+      state.results.push({ id: target, ok: false, pts: 0 });
+      toast(`Era acá: ${C[target].name}`, "info", 2600);
+      setTimeout(() => {
+        map.mark(target, "reveal");
+        map.focus(target);
+      }, 400);
+      endRound(2600);
+    } else {
+      toast(`Eso es ${C[id].name}`, "bad");
+    }
+    updateHud();
+  }
+
+  function endRound(delay) {
+    state.locked = true;
+    updateHud();
+    setTimeout(() => {
+      state.round++;
+      next();
+    }, delay);
+  }
+
+  function finish() {
+    $("hud").classList.add("hidden");
+    const ok = state.results.filter((r) => r.ok).length;
+    $("final-score").textContent = state.score;
+    $("final-detail").textContent = `Acertaste ${ok} de ${ROUNDS} países.`;
+    const list = $("final-list");
+    list.replaceChildren(
+      ...state.results.map((r) => {
+        const row = document.createElement("div");
+        const img = document.createElement("img");
+        img.src = flagUrl(r.id);
+        img.alt = "";
+        const name = document.createElement("span");
+        name.textContent = `${r.ok ? "✅" : "❌"} ${C[r.id].name}`;
+        row.append(img, name);
+        return row;
+      })
+    );
+    $("end").classList.remove("hidden");
+    state = null;
+  }
+
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+  $("zoom-in").addEventListener("click", () => map.zoomBy(1.6));
+  $("zoom-out").addEventListener("click", () => map.zoomBy(1 / 1.6));
+  $("zoom-reset").addEventListener("click", () => map.reset());
+  $("start").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+  setView(view);
+  map.svg.classed("flat", true);
+})();

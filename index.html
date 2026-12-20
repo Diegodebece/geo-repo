@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Mundo Click</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <svg id="map" aria-label="Mapa del mundo"></svg>
+
+    <!-- Tarjeta de la pregunta -->
+    <div id="hud" class="hidden">
+      <div class="card target">
+        <img id="target-flag" alt="">
+        <div>
+          <div class="label">Encontrá</div>
+          <div id="target-name"></div>
+          <div id="tries"></div>
+        </div>
+      </div>
+      <div class="card stats">
+        <div><span class="label">Puntos</span><strong id="score">0</strong></div>
+        <div><span class="label">Ronda</span><strong id="round">1/10</strong></div>
+        <div><span class="label">Racha</span><strong id="streak">0</strong></div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- Controles del mapa -->
+    <div id="controls" class="card">
+      <div class="seg" role="group" aria-label="Vista">
+        <button data-view="flat" class="active" title="Planisferio">Planisferio</button>
+        <button data-view="globe" title="Globo">Globo</button>
+      </div>
+      <div class="zoom">
+        <button id="zoom-in" title="Acercar">+</button>
+        <button id="zoom-out" title="Alejar">−</button>
+        <button id="zoom-reset" title="Ver todo">⤢</button>
+      </div>
+    </div>
+
+    <!-- Menú inicial -->
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>Mundo<span>Click</span></h1>
+        <p class="sub">Te mostramos una bandera y un país. Encontralo en el mapa.</p>
+        <div class="mode">
+          <div class="mode-title">Modo sencillo</div>
+          <div class="mode-desc">10 países · 3 intentos por país · más rápido, más puntos</div>
+        </div>
+        <div class="label">Vista</div>
+        <div class="seg big" role="group" aria-label="Vista inicial">
+          <button data-view="flat" class="active">🗺️ Planisferio</button>
+          <button data-view="globe">🌍 Globo</button>
+        </div>
+        <button id="start" class="primary">Jugar</button>
+        <p class="hint">Rueda o pellizco para hacer zoom · arrastrá para moverte</p>
+      </div>
+    </div>
+
+    <!-- Fin de partida -->
+    <div id="end" class="overlay hidden">
+      <div class="panel">
+        <h2>¡Terminaste!</h2>
+        <div class="big-score"><span id="final-score">0</span> puntos</div>
+        <p id="final-detail" class="sub"></p>
+        <div id="final-list"></div>
+        <button id="again" class="primary">Jugar otra vez</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="data/world.js"></script>
+  <script src="data/world-lite.js"></script>
+  <script src="data/countries.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
