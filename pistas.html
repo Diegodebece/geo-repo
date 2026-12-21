@@ -9,78 +9,82 @@
 </head>
 <body>
   <div id="app">
-    <svg id="map" aria-label="Mapa del mundo"></svg>
+    <svg id="map" data-i18n-aria="map.aria"></svg>
 
     <div id="hud" class="hidden">
       <div class="card clues">
         <div class="clues-head">
-          <span class="label" id="clue-count">Pista 1 de 6</span>
-          <span class="worth" id="worth">vale 100</span>
+          <span class="label" id="clue-count"></span>
+          <span class="worth" id="worth"></span>
         </div>
         <ol id="clue-list"></ol>
-        <div class="label clue-foot">Un click por pista · ¿qué país es?</div>
+        <div class="label clue-foot" data-i18n="clues.foot">Un click por pista · ¿qué país es?</div>
       </div>
       <div class="card stats">
-        <div><span class="label">Puntos</span><strong id="score">0</strong></div>
-        <div><span class="label">Ronda</span><strong id="round">1/10</strong></div>
-        <div id="rival-box" class="hidden"><span class="label">Rival</span><strong id="rival">0</strong></div>
+        <div><span class="label" data-i18n="hud.score">Puntos</span><strong id="score">0</strong></div>
+        <div><span class="label" data-i18n="hud.round">Ronda</span><strong id="round">1/10</strong></div>
+        <div id="rival-box" class="hidden"><span class="label" data-i18n="clues.rival">Rival</span><strong id="rival">0</strong></div>
       </div>
     </div>
 
     <div id="toast"></div>
 
     <div id="controls" class="card">
-      <div class="seg" role="group" aria-label="Vista">
-        <button data-view="flat" class="active" title="Planisferio">Planisferio</button>
-        <button data-view="globe" title="Globo">Globo</button>
+      <div class="seg" role="group" data-i18n-aria="menu.view">
+        <button data-view="flat" class="active" data-i18n="view.flat">Planisferio</button>
+        <button data-view="globe" data-i18n="view.globe">Globo</button>
       </div>
       <div class="zoom">
-        <button id="zoom-in" title="Acercar">+</button>
-        <button id="zoom-out" title="Alejar">−</button>
-        <button id="zoom-reset" title="Ver todo">⤢</button>
+        <button id="zoom-in" data-i18n-title="zoom.in">+</button>
+        <button id="zoom-out" data-i18n-title="zoom.out">−</button>
+        <button id="zoom-reset" data-i18n-title="zoom.reset">⤢</button>
       </div>
     </div>
 
     <!-- Menú -->
     <div id="menu" class="overlay">
       <div class="panel">
+        <div class="lang seg" id="lang" role="group" data-i18n-aria="menu.language">
+          <button data-lang="es">ES</button>
+          <button data-lang="en">EN</button>
+        </div>
         <h1>Mundo<span>Click</span></h1>
         <div class="mode">
-          <div class="mode-title">Modo pistas</div>
-          <div class="mode-desc">10 países · hasta 6 pistas cada uno, de la más difícil a la más fácil · un click por pista</div>
+          <div class="mode-title" data-i18n="mode.clues">Modo pistas</div>
+          <div class="mode-desc" data-i18n="clues.menuDesc">10 países · hasta 6 pistas cada uno, de la más difícil a la más fácil · un click por pista</div>
         </div>
         <div id="challenge-info" class="challenge hidden"></div>
-        <div class="label">Vista</div>
-        <div class="seg big" role="group" aria-label="Vista inicial">
-          <button data-view="flat" class="active">🗺️ Planisferio</button>
-          <button data-view="globe">🌍 Globo</button>
+        <div class="label" data-i18n="menu.view">Vista</div>
+        <div class="seg big" role="group" data-i18n-aria="menu.view">
+          <button data-view="flat" class="active">🗺️ <span data-i18n="view.flat">Planisferio</span></button>
+          <button data-view="globe">🌍 <span data-i18n="view.globe">Globo</span></button>
         </div>
         <button id="daily" class="primary daily">📅 Desafío del día</button>
         <p id="daily-note" class="hint daily-note"></p>
-        <button id="start" class="secondary wide">Partida nueva</button>
+        <button id="start" class="secondary wide"></button>
         <div class="code-row">
-          <input id="code-input" placeholder="Código de un amigo" maxlength="13" autocomplete="off" spellcheck="false">
-          <button id="code-go" class="secondary">Jugar</button>
+          <input id="code-input" maxlength="13" autocomplete="off" spellcheck="false">
+          <button id="code-go" class="secondary" data-i18n="clues.codeGo">Jugar</button>
         </div>
-        <p id="code-error" class="error hidden">Ese código no es válido.</p>
-        <p class="hint"><a href="index.html">← Volver al modo sencillo</a></p>
+        <p id="code-error" class="error hidden" data-i18n="clues.codeError">Ese código no es válido.</p>
+        <p class="hint"><a href="index.html" data-i18n="clues.back">← Volver al modo sencillo</a></p>
       </div>
     </div>
 
     <!-- Fin -->
     <div id="end" class="overlay hidden">
       <div class="panel">
-        <h2>¡Terminaste!</h2>
-        <div class="big-score"><span id="final-score">0</span> puntos</div>
+        <h2 data-i18n="end.title">¡Terminaste!</h2>
+        <div class="big-score"><span id="final-score">0</span> <span data-i18n="end.points">puntos</span></div>
         <p id="final-detail" class="sub"></p>
         <div id="final-list"></div>
         <div class="share-box">
-          <div class="label">Desafiá a tus amigos con los mismos 10 países</div>
+          <div class="label" data-i18n="clues.shareLabel">Desafiá a tus amigos con los mismos 10 países</div>
           <div class="code" id="share-code"></div>
-          <button id="share" class="primary">Compartir desafío</button>
+          <button id="share" class="primary" data-i18n="clues.share">Compartir desafío</button>
           <p id="share-note" class="hint"></p>
         </div>
-        <button id="again" class="secondary wide">Partida nueva</button>
+        <button id="again" class="secondary wide" data-i18n="clues.new">Partida nueva</button>
       </div>
     </div>
   </div>
@@ -92,6 +96,8 @@
   <script src="data/world-detail.js"></script>
   <script src="data/countries.js"></script>
   <script src="data/clues.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/pistas-textos.js"></script>
   <script src="js/map.js"></script>
   <script src="js/pistas.js"></script>
 </body>

@@ -8,22 +8,24 @@
 
   // Cajas [lon0, lat0, lon1, lat1] para encuadrar cada región.
   const REGIONS = [
-    { id: "ALL", name: "🌐 Todo el mundo", box: null },
-    { id: "SA", name: "América del Sur", box: [-82, -56, -34, 13] },
-    { id: "NA", name: "América del Norte y Central", box: [-128, 6, -58, 56] },
-    { id: "EU", name: "Europa", box: [-25, 35, 45, 71] },
-    { id: "AF", name: "África", box: [-19, -36, 52, 38] },
-    { id: "AS", name: "Asia", box: [26, -11, 146, 56] },
-    { id: "OC", name: "Oceanía", box: [112, -48, 180, 16] },
+    { id: "ALL", box: null },
+    { id: "SA", box: [-82, -56, -34, 13] },
+    { id: "NA", box: [-128, 6, -58, 56] },
+    { id: "EU", box: [-25, 35, 45, 71] },
+    { id: "AF", box: [-19, -36, 52, 38] },
+    { id: "AS", box: [26, -11, 146, 56] },
+    { id: "OC", box: [112, -48, 180, 16] },
   ];
 
   const C = window.COUNTRIES;
+  const { t, nombrePais } = window.MundoClick;
   const $ = (id) => document.getElementById(id);
   const flagUrl = (id) => `flags/${id}.svg`;
 
   let state = null;
   let view = "flat";
   let region = REGIONS[0];
+  let lastResult = null;
 
   const inRegion = (id, r) => r.id === "ALL" || (C[id].regions || []).includes(r.id);
 
@@ -72,7 +74,7 @@
     state.locked = false;
     state.startedAt = performance.now();
     $("target-flag").src = flagUrl(id);
-    $("target-name").textContent = C[id].name;
+    $("target-name").textContent = nombrePais(id);
     updateHud();
     map.reset();
   }
@@ -103,7 +105,7 @@
       state.score += pts;
       state.results.push({ id, ok: true, pts });
       map.mark(id, "ok");
-      toast(`¡Bien! +${pts}`, "ok");
+      toast(t("toast.ok", { n: pts }), "ok");
       endRound(900);
       return;
     }
@@ -113,14 +115,14 @@
     if (state.tries >= MAX_TRIES) {
       state.streak = 0;
       state.results.push({ id: target, ok: false, pts: 0 });
-      toast(`Era acá: ${C[target].name}`, "info", 2600);
+      toast(t("toast.reveal", { country: nombrePais(target) }), "info", 2600);
       setTimeout(() => {
         map.mark(target, "reveal");
         map.focus(target);
       }, 400);
       endRound(2600);
     } else {
-      toast(`Eso es ${C[id].name}`, "bad");
+      toast(t("toast.wrong", { country: nombrePais(id) }), "bad");
     }
     updateHud();
   }
@@ -139,7 +141,8 @@
     $("toast").className = "";
     const ok = state.results.filter((r) => r.ok).length;
     $("final-score").textContent = state.score;
-    $("final-detail").textContent = `Acertaste ${ok} de ${state.queue.length} países · ${region.name.replace("🌐 ", "")}`;
+    lastResult = { ok, total: state.queue.length };
+    $("final-detail").textContent = t("end.detail", { ...lastResult, region: t(`region.${region.id}`) });
     const list = $("final-list");
     list.replaceChildren(
       ...state.results.map((r) => {
@@ -148,7 +151,8 @@
         img.src = flagUrl(r.id);
         img.alt = "";
         const name = document.createElement("span");
-        name.textContent = `${r.ok ? "✅" : "❌"} ${C[r.id].name}`;
+        name.textContent = `${r.ok ? "✅" : "❌"} ${nombrePais(r.id)}`;
+        name.dataset.country = r.id;
         row.append(img, name);
         return row;
       })
@@ -168,12 +172,35 @@
   });
   for (const r of REGIONS) {
     const b = document.createElement("button");
-    b.textContent = r.name;
+    b.textContent = (r.id === "ALL" ? "🌐 " : "") + t(`region.${r.id}`);
     b.dataset.region = r.id;
     b.addEventListener("click", () => setRegion(r));
     $("regions").append(b);
   }
   setRegion(region);
+
+  // Idioma: botones ES/EN y refresco de los textos armados desde JS.
+  function marcarIdioma() {
+    const idioma = window.MundoClick.idioma();
+    document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === idioma));
+  }
+  document.querySelectorAll("[data-lang]").forEach((b) =>
+    b.addEventListener("click", () => window.MundoClick.setIdioma(b.dataset.lang))
+  );
+  document.addEventListener("mundoclick:idioma", () => {
+    marcarIdioma();
+    document.querySelectorAll("#regions button").forEach((b) => {
+      b.textContent = (b.dataset.region === "ALL" ? "🌐 " : "") + t(`region.${b.dataset.region}`);
+    });
+    if (state && state.target) $("target-name").textContent = nombrePais(state.target);
+    document.querySelectorAll("#final-list [data-country]").forEach((el) => {
+      el.textContent = el.textContent.slice(0, 2) + nombrePais(el.dataset.country);
+    });
+    const res = $("end").classList.contains("hidden") ? null : lastResult;
+    if (res) $("final-detail").textContent = t("end.detail", { ...res, region: t(`region.${region.id}`) });
+  });
+  window.MundoClick.aplicarHTML();
+  marcarIdioma();
   setView(view);
   map.svg.classed("flat", true);
 })();

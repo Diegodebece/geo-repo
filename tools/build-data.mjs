@@ -13,6 +13,7 @@ const { quantize, feature } = require("topojson-client");
 const { topology } = require("topojson-server");
 const { geoArea } = require("d3-geo");
 iso.registerLocale(require("i18n-iso-countries/langs/es.json"));
+iso.registerLocale(require("i18n-iso-countries/langs/en.json"));
 const world = require("world-atlas/countries-50m.json");
 const { countries: countryInfo } = require("countries-list");
 const flagDir = join(dirname(require.resolve("flag-icons/package.json")), "flags", "4x3");
@@ -26,8 +27,18 @@ const NO_ID = {
   "Siachen Glacier": null,
 };
 
-// Nombres más cortos o más comunes en español.
-const NAMES = {
+// Nombres más cortos o más comunes, por idioma.
+const NAMES_EN = {
+  ru: "Russia", sy: "Syria", bn: "Brunei", ci: "Ivory Coast", tr: "Turkey", ps: "Palestine",
+  va: "Vatican City", fm: "Micronesia", us: "United States", tz: "Tanzania", tw: "Taiwan",
+  st: "São Tomé and Príncipe", md: "Moldova", mk: "North Macedonia", la: "Laos", ir: "Iran",
+  gm: "Gambia", cd: "DR Congo", cg: "Republic of the Congo", cn: "China", xk: "Kosovo",
+  vi: "U.S. Virgin Islands", vg: "British Virgin Islands", fk: "Falkland Islands",
+  gs: "South Georgia", io: "British Indian Ocean Territory", hm: "Heard and McDonald Islands",
+  mf: "Saint Martin (France)", sx: "Sint Maarten", tf: "French Southern Lands",
+  um: "U.S. Minor Outlying Islands", sh: "Saint Helena",
+};
+const NAMES_ES = {
   sy: "Siria", kr: "Corea del Sur", kp: "Corea del Norte", la: "Laos",
   cd: "República Democrática del Congo", cg: "República del Congo",
   va: "Ciudad del Vaticano", tl: "Timor Oriental", bn: "Brunéi",
@@ -81,7 +92,10 @@ const countries = {};
 mkdirSync(join(root, "flags"), { recursive: true });
 for (const id of new Set([...geoms.map((g) => g.id), ...detail.map((f) => f.id)])) {
   if (id === "zz") continue;
-  const name = NAMES[id] ?? iso.getName(id.toUpperCase(), "es");
+  const name = {
+    es: NAMES_ES[id] ?? iso.getName(id.toUpperCase(), "es"),
+    en: NAMES_EN[id] ?? iso.getName(id.toUpperCase(), "en"),
+  };
   const flagSrc = join(flagDir, id + ".svg");
   const hasFlag = existsSync(flagSrc);
   if (hasFlag) copyFileSync(flagSrc, join(root, "flags", id + ".svg"));

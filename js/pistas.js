@@ -11,7 +11,12 @@
   const PUBLIC_URL = "";
 
   const C = window.COUNTRIES;
-  const CL = window.CLUES;
+  const MC = window.MundoClick;
+  const t = MC.t;
+  const nombre = (id) => MC.nombrePais(id);
+  // Pistas por idioma: CLUES[idioma][país] = 5 sets de 5 pistas. Los países y los sets
+  // son los mismos en los dos idiomas, así el código sirve igual en español y en inglés.
+  const clues = () => window.CLUES[MC.idioma()] || window.CLUES.es;
   const $ = (id) => document.getElementById(id);
   const flagUrl = (id) => `flags/${id}.svg`;
   const NUM = ["❌", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"];
@@ -75,14 +80,14 @@
   }
   function pickCountries(seed) {
     const rnd = mulberry32(seed);
-    const pool = Object.keys(CL).filter((id) => id in C && map.byId.has(id)).sort();
+    const pool = Object.keys(window.CLUES.es).filter((id) => id in C && map.byId.has(id)).sort();
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(rnd() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     const queue = pool.slice(0, ROUNDS);
     // Cada país tiene varios sets de pistas; la semilla elige cuál, así el código da el mismo.
-    const sets = queue.map((id) => Math.floor(rnd() * CL[id].length));
+    const sets = queue.map((id) => Math.floor(rnd() * window.CLUES.es[id].length));
     return { queue, sets };
   }
 
@@ -106,7 +111,10 @@
       return null;
     }
   }
-  const prettyDate = (date) => date.split("-").reverse().slice(0, 2).join("/");
+  const prettyDate = (date) => {
+    const [, m, d] = date.split("-");
+    return MC.idioma() === "en" ? `${m}/${d}` : `${d}/${m}`;
+  };
 
   // Punto de enganche para los grupos (js/grupos.js): al terminar el diario se dispara
   // document "mundoclick:diario" con { fecha, puntos, resultados, codigo }, donde resultados
@@ -121,6 +129,7 @@
   // ---------- Juego ----------
   let state = null;
   let challenge = null; // { seed, rival } que vino en un link o código
+  let lastEnd = null; // última pantalla final, para retraducirla
 
   const map = new WorldMap($("map"), {
     isClickable: (id) => id in C,
@@ -157,47 +166,52 @@
     state.target = state.queue[state.round];
     state.clue = 0;
     state.locked = false;
-    $("clue-list").replaceChildren();
-    showClue();
+    renderClues();
     updateHud();
     map.reset();
   }
 
-  function showClue() {
+  function clueItem(i) {
     const id = state.target;
     const li = document.createElement("li");
-    if (state.clue < CLUES_PER_ROUND - 1) {
-      li.textContent = CL[id][state.sets[state.round]][state.clue];
+    if (i < CLUES_PER_ROUND - 1) {
+      li.textContent = clues()[id][state.sets[state.round]][i];
     } else {
       const img = document.createElement("img");
       img.src = flagUrl(id);
-      img.alt = "Bandera";
-      li.append("Su bandera: ", img);
+      img.alt = t("clues.flagAlt");
+      li.append(t("clues.flag") + " ", img);
     }
-    $("clue-list").append(li);
-    li.scrollIntoView({ block: "nearest" });
+    return li;
+  }
+  // Dibuja todas las pistas reveladas (también al cambiar de idioma en medio de la ronda).
+  function renderClues() {
+    const items = [];
+    for (let i = 0; i <= state.clue; i++) items.push(clueItem(i));
+    $("clue-list").replaceChildren(...items);
+    items.at(-1).scrollIntoView({ block: "nearest" });
   }
 
   function updateHud() {
-    $("clue-count").textContent = `Pista ${state.clue + 1} de ${CLUES_PER_ROUND}`;
-    $("worth").textContent = `vale ${POINTS[state.clue]}`;
+    $("clue-count").textContent = t("clues.count", { n: state.clue + 1, total: CLUES_PER_ROUND });
+    $("worth").textContent = t("clues.worth", { n: POINTS[state.clue] });
     $("score").textContent = state.score;
     $("round").textContent = `${Math.min(state.round + 1, ROUNDS)}/${ROUNDS}`;
     $("rival").textContent = state.rivalScore;
   }
 
   function toast(text, kind, ms = 1800) {
-    const t = $("toast");
-    t.textContent = text;
-    t.className = `show ${kind}`;
+    const el = $("toast");
+    el.textContent = text;
+    el.className = `show ${kind}`;
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => (t.className = kind), ms);
+    toast.timer = setTimeout(() => (el.className = kind), ms);
   }
 
   function rivalLine() {
     if (!state.rival) return "";
     const r = state.rival[state.round];
-    return r ? ` · tu rival: pista ${r}` : " · tu rival no lo sacó";
+    return r ? t("clues.rivalGot", { n: r }) : t("clues.rivalMiss");
   }
 
   function guess(id) {
@@ -208,23 +222,23 @@
       state.score += pts;
       state.results.push(state.clue + 1);
       map.mark(id, "ok");
-      toast(`¡Bien! +${pts}${rivalLine()}`, "ok", 2000);
+      toast(t("toast.ok", { n: pts }) + rivalLine(), "ok", 2000);
       return endRound(1600);
     }
     map.mark(id, "bad");
     setTimeout(() => map.unmark(id, "bad"), 700);
     if (state.clue >= CLUES_PER_ROUND - 1) {
       state.results.push(0);
-      toast(`Era ${C[target].name}${rivalLine()}`, "info", 2800);
+      toast(t("clues.was", { country: nombre(target) }) + rivalLine(), "info", 2800);
       setTimeout(() => {
         map.mark(target, "reveal");
         map.focus(target);
       }, 400);
       return endRound(3000);
     }
-    toast(`No, eso es ${C[id].name}`, "bad");
+    toast(t("clues.wrong", { country: nombre(id) }), "bad");
     state.clue++;
-    showClue();
+    renderClues();
     updateHud();
   }
 
@@ -264,12 +278,13 @@
 
   function showEnd(s, code) {
     const ok = s.results.filter(Boolean).length;
-    $("end").querySelector("h2").textContent = s.daily ? `Desafío del día ${prettyDate(s.daily)}` : "¡Terminaste!";
+    lastEnd = { s, code };
+    $("end").querySelector("h2").textContent = s.daily ? t("clues.dailyTitle", { date: prettyDate(s.daily) }) : t("end.title");
     $("final-score").textContent = s.score;
-    let detail = `Adivinaste ${ok} de ${ROUNDS} países.`;
+    let detail = t("clues.detail", { ok, total: ROUNDS });
     if (s.rival) {
       const diff = s.score - s.rivalScore;
-      detail += ` Tu rival hizo ${s.rivalScore}: ` + (diff > 0 ? "¡le ganaste! 🏆" : diff < 0 ? "esta vez ganó tu rival." : "¡empate!");
+      detail += " " + t(diff > 0 ? "clues.vsWin" : diff < 0 ? "clues.vsLose" : "clues.vsTie", { n: s.rivalScore });
     }
     $("final-detail").textContent = detail;
 
@@ -282,13 +297,13 @@
         img.src = flagUrl(id);
         img.alt = "";
         const name = document.createElement("span");
-        name.textContent = `${NUM[r]} ${C[id].name}`;
+        name.textContent = `${NUM[r]} ${nombre(id)}`;
         const pts = document.createElement("span");
         pts.className = "pts";
         pts.textContent = ptsFor(r);
         const vs = document.createElement("span");
         vs.className = "vs";
-        if (s.rival) vs.textContent = `rival ${NUM[s.rival[i]]}`;
+        if (s.rival) vs.textContent = t("clues.rivalCol", { r: NUM[s.rival[i]] });
         row.append(img, name, pts, vs);
         return row;
       })
@@ -296,13 +311,14 @@
 
     const url = shareUrl(code);
     $("share-code").textContent = code;
-    $("share-note").textContent = url
-      ? "Tus amigos abren el link (o ponen el código en el menú) y juegan los mismos países."
-      : "Tus amigos ponen este código en el menú del modo pistas y juegan los mismos países.";
+    $("share-note").textContent = t(url ? "clues.shareNoteUrl" : "clues.shareNoteCode");
     const text =
-      (s.daily ? `🌍 Mundo Click · Desafío del día ${prettyDate(s.daily)}\n` : `🌍 Mundo Click · Modo pistas\n`) +
-      `Hice ${s.score} puntos: ${s.results.map((r) => NUM[r]).join("")}\n` +
-      `¿Me ganás? Código: ${code}` +
+      "🌍 Mundo Click · " +
+      (s.daily ? t("clues.dailyTitle", { date: prettyDate(s.daily) }) : t("mode.clues")) +
+      "\n" +
+      t("clues.shareScore", { n: s.score, grid: s.results.map((r) => NUM[r]).join("") }) +
+      "\n" +
+      t("clues.shareCode", { code }) +
       (url ? `\n${url}` : "");
     $("share").onclick = () => share(text);
     $("end").classList.remove("hidden");
@@ -315,7 +331,7 @@
         return;
       }
       await navigator.clipboard.writeText(text);
-      toast("Copiado: pegalo en el chat 📋", "ok");
+      toast(t("clues.copied"), "ok");
     } catch (e) {
       if (e && e.name === "AbortError") return;
       // Sin permiso de portapapeles (puede pasar dentro de itch.io): copiamos a mano.
@@ -325,7 +341,7 @@
       ta.select();
       const ok = document.execCommand("copy");
       ta.remove();
-      toast(ok ? "Copiado: pegalo en el chat 📋" : "No pude copiar: pasales el código", ok ? "ok" : "bad");
+      toast(t(ok ? "clues.copied" : "clues.copyFail"), ok ? "ok" : "bad");
     }
   }
 
@@ -334,11 +350,9 @@
     const box = $("challenge-info");
     if (!ch) return box.classList.add("hidden");
     const pts = ch.rival ? ch.rival.reduce((a, r) => a + ptsFor(r), 0) : null;
-    box.textContent = ch.rival
-      ? `Te desafiaron: ${pts} puntos con estos 10 países. ¿Les ganás?`
-      : "Te pasaron un desafío: vas a jugar los mismos 10 países.";
+    box.textContent = ch.rival ? t("clues.challenged", { n: pts }) : t("clues.challengedCode");
     box.classList.remove("hidden");
-    $("start").textContent = "Aceptar desafío";
+    $("start").textContent = t("clues.accept");
   }
 
   function playCode() {
@@ -354,10 +368,10 @@
   function updateDailyButton() {
     const date = today();
     const saved = dailySaved(date);
-    $("daily").textContent = saved ? `📅 Desafío del día: ${saved.score} puntos` : `📅 Desafío del día ${prettyDate(date)}`;
-    $("daily-note").textContent = saved
-      ? "Ya lo jugaste hoy. Tocá para ver tu resultado y compartirlo."
-      : "Los mismos 10 países para todos, una sola vez por día.";
+    $("daily").textContent = saved
+      ? "📅 " + t("clues.dailyDone", { n: saved.score })
+      : "📅 " + t("clues.dailyTitle", { date: prettyDate(date) });
+    $("daily-note").textContent = t(saved ? "clues.dailyNoteDone" : "clues.dailyNote");
   }
   function playDaily() {
     const date = today();
@@ -375,14 +389,37 @@
   $("start").addEventListener("click", () => start(challenge));
   $("again").addEventListener("click", () => {
     showChallenge(null);
-    $("start").textContent = "Partida nueva";
+    $("start").textContent = t("clues.new");
     start(null);
   });
   $("code-go").addEventListener("click", playCode);
   $("code-input").addEventListener("keydown", (e) => e.key === "Enter" && playCode());
   map.svg.classed("flat", true);
 
+  // ---------- Idioma ----------
+  function markLang() {
+    $("code-input").placeholder = t("clues.codePlaceholder");
+    document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === MC.idioma()));
+  }
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => MC.setIdioma(b.dataset.lang)));
+  document.addEventListener("mundoclick:idioma", () => {
+    markLang();
+    document.title = t("clues.pageTitle");
+    updateDailyButton();
+    if (challenge) showChallenge(challenge);
+    else $("start").textContent = t("clues.new");
+    if (state) {
+      renderClues();
+      updateHud();
+    }
+    if (lastEnd && !$("end").classList.contains("hidden")) showEnd(lastEnd.s, lastEnd.code);
+  });
+  markLang();
+  updateDailyButton();
+  document.addEventListener("DOMContentLoaded", () => (document.title = t("clues.pageTitle")));
+
   // ¿Vino un código en el link? (pistas.html#ABCDEF-GHJKMN)
   const fromLink = parseCode(decodeURIComponent(location.hash.slice(1)));
   if (fromLink) showChallenge(fromLink);
+  else $("start").textContent = t("clues.new");
 })();

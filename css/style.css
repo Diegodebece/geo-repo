@@ -97,6 +97,7 @@ button { font: inherit; cursor: pointer; }
   background: rgba(5, 15, 30, 0.45); backdrop-filter: blur(2px);
 }
 .panel {
+  position: relative;
   background: var(--card); border-radius: 24px; padding: 32px 36px; width: min(440px, 92vw);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); text-align: center;
 }
@@ -134,3 +135,6 @@ h2 { margin: 0 0 8px; font-size: 32px; }
   .stats { gap: 12px; padding: 8px 12px; }
   #controls { left: 16px; right: 16px; justify-content: space-between; }
 }
+
+.lang { position: absolute; top: 14px; right: 14px; }
+.lang button { padding: 4px 10px; font-size: 13px; }
