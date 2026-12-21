@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "build:data": "node tools/build-data.mjs",
-    "zip": "rm -f dist/juego.zip && mkdir -p dist && zip -r dist/juego.zip index.html css js data flags vendor"
+    "build:clues": "node tools/build-clues.mjs",
+    "zip": "rm -f dist/juego.zip && mkdir -p dist && zip -r dist/juego.zip index.html pistas.html css js data flags vendor"
   },
   "devDependencies": {
     "countries-list": "^3.4.1",
@@ -16,6 +17,7 @@
     "topojson-server": "^3.0.1",
     "topojson-simplify": "^3.0.3",
     "d3-geo": "^3.1.1",
-    "world-atlas": "^2.0.2"
+    "world-atlas": "^2.0.2",
+    "world-countries": "^5.1.0"
   }
 }

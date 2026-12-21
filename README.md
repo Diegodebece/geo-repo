@@ -14,6 +14,17 @@ Te mostramos la bandera y el nombre de un país; lo tenés que clickear en el ma
 - Al pasar el mouse se resalta el territorio entero con borde blanco; si es chico, además se marca con un anillo.
 - Islas y microestados usan el mapa de alta resolución (Natural Earth 10m), así se ven bien con zoom.
 
+## Modo pistas (`pistas.html`)
+
+Adiviná el país con pistas cada vez más fáciles. Un click en el mapa por pista.
+
+- 10 países por partida, hasta 6 pistas por país: dato curioso difícil → superficie y fronteras → dato curioso más fácil → región → capital o países limítrofes → bandera.
+- Puntos según la pista con la que acertás: 100, 80, 60, 40, 20, 10.
+- Cada país tiene 5 sets de pistas; en cada partida sale uno al azar.
+- **Desafío por código:** al terminar te da un código (ej. `FXBABM-3L8Q8K`) para pasarle a amigos. Juegan los mismos países y pistas, y al final ven tu resultado ronda por ronda. Fuera de itch.io también funciona como link (`pistas.html#CÓDIGO`). Si completás `PUBLIC_URL` en `js/pistas.js` con la página de itch, el texto para compartir incluye el link.
+- **Desafío del día:** la fecha local elige los 10 países, así que todos juegan lo mismo ese día; se juega una vez por día. Al terminar se dispara el evento `mundoclick:diario` (para la tabla de grupos).
+- Pistas en español e inglés: escritas a mano en `tools/pistas/*.mjs` (español) y `tools/pistas/en/*.mjs` (inglés); superficie, fronteras y región salen de [world-countries](https://github.com/mledoze/countries) (ODbL). `npm run build:clues` genera `data/clues.js`.
+
 ## Mapa
 
 - **Planisferio** (proyección Natural Earth) o **Globo** (ortográfica, se gira arrastrando).
